@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cascading Dropdown</title>
+<style>
+body { font-family: Arial; max-width: 500px; margin: 60px auto; padding: 0 20px; }
+h2 { color: #333; }
+label { display: block; margin: 10px 0 4px; font-weight: bold; }
+select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px;
+font-size: 14px; }
+select:disabled { background: #eee; cursor: not-allowed; }
+.status { margin-top: 4px; font-size: 12px; color: #666; }
+.err { color: #c0392b; }
+</style>
+</head>
+<body>
+<h2>Country &rarr; State &rarr; City</h2>
+<label for="country">Country</label>
+<select id="country" onchange="loadStates()">
+<option value="">-- Select Country --</option>
+<option value="IN">India</option>
+<option value="US">United States</option>
+<option value="UK">United Kingdom</option>
+</select>
+<label for="state">State</label>
+<select id="state" disabled onchange="loadCities()">
+<option value="">-- Select State --</option>
+</select>
+<div class="status" id="stateStatus"></div>
+<label for="city">City</label>
+<select id="city" disabled>
+<option value="">-- Select City --</option>
+</select>
+<div class="status" id="cityStatus"></div>
+<script>
+// Mock data - in a real app this would be on the server, fetched via AJAX
+const DATA = {
+IN: {
+'Maharashtra': ['Mumbai', 'Pune', 'Nagpur'],
+'Karnataka': ['Bangalore', 'Mysore'],
+'Tamil Nadu': ['Chennai', 'Coimbatore']
+},
+US: {
+'California': ['Los Angeles', 'San Francisco', 'San Diego'],
+'Texas': ['Houston', 'Austin', 'Dallas'],
+'New York': ['New York City', 'Buffalo']
+},
+UK: {
+'England': ['London', 'Manchester', 'Liverpool'],
+'Scotland': ['Edinburgh', 'Glasgow']
+}
+};
+// Simulate an AJAX call. In production:
+// fetch('/api/states?country=' + code).then(r => r.json()).then(callback)
+function ajaxCall(payload, callback, errorCallback) {
+setTimeout(function () {
+if (payload) callback(payload);
+else errorCallback();
+}, 300);
+}
+function loadStates() {
+const code = document.getElementById('country').value;
+const stateSel = document.getElementById('state');
+const citySel = document.getElementById('city');
+const status = document.getElementById('stateStatus');
+// Reset dependent dropdowns
+stateSel.innerHTML = '<option value="">-- Loading... --</option>';
+stateSel.disabled = true;
+citySel.innerHTML = '<option value="">-- Select City --</option>';
+citySel.disabled = true;
+document.getElementById('cityStatus').textContent = '';
+if (code === '') {
+stateSel.innerHTML = '<option value="">-- Select State --</option>';
+status.textContent = '';
+return;
+}
+ajaxCall(DATA[code],
+function (states) {
+const keys = Object.keys(states);
+if (keys.length === 0) {
+stateSel.innerHTML = '<option value="">-- No states found --</option>';
+status.textContent = 'No states available for this country.';
+status.className = 'status err';
+return;
+}
+stateSel.innerHTML = '<option value="">-- Select State --</option>';
+keys.forEach(function (s) {
+stateSel.innerHTML += '<option value="' + s + '">' + s + '</option>';
+});
+stateSel.disabled = false;
+status.textContent = keys.length + ' state(s) loaded.';
+status.className = 'status';
+},
+function () {
+stateSel.innerHTML = '<option value="">-- Error --</option>';
+status.textContent = 'Failed to load states.';
+status.className = 'status err';
+}
+);
+}
+function loadCities() {
+const country = document.getElementById('country').value;
+const state = document.getElementById('state').value;
+const citySel = document.getElementById('city');
+const status = document.getElementById('cityStatus');
+citySel.innerHTML = '<option value="">-- Loading... --</option>';
+citySel.disabled = true;
+if (state === '') {
+citySel.innerHTML = '<option value="">-- Select City --</option>';
+status.textContent = '';
+return;
+}
+ajaxCall(DATA[country] && DATA[country][state],
+function (cities) {
+    if (!cities || cities.length === 0) {
+citySel.innerHTML = '<option value="">-- No cities found --</option>';
+status.textContent = 'No cities available.';
+status.className = 'status err';
+return;
+}
+citySel.innerHTML = '<option value="">-- Select City --</option>';
+cities.forEach(function (c) {
+citySel.innerHTML += '<option value="' + c + '">' + c + '</option>';
+});
+citySel.disabled = false;
+status.textContent = cities.length + ' cities loaded.';
+status.className = 'status';
+},
+function () {
+citySel.innerHTML = '<option value="">-- Error --</option>';
+status.textContent = 'Failed to load cities.';
+status.className = 'status err';
+}
+);
+}
+</script>
+</body>
+</html>

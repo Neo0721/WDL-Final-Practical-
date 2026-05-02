@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dynamic To-Do List</title>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<style>
+body { font-family: Arial, sans-serif; max-width: 500px; margin: 40px auto; padding: 0 15px; }
+h2 { color: #333; }
+#taskInput { padding: 10px; width: 65%; border: 1px solid #ccc; border-radius: 4px; }
+#addBtn { padding: 10px 18px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; }
+#addBtn:hover { background: #45a049; }
+.task { padding: 12px; margin: 8px 0; background: #f4f4f4; border-left: 4px solid #4CAF50;
+cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+.completed { text-decoration: line-through; opacity: 0.6; border-left-color: #999; }
+.remove { color: #e74c3c; font-weight: bold; cursor: pointer; padding: 0 8px; font-size: 18px; }
+.remove:hover { color: #c0392b; }
+</style>
+</head>
+<body>
+<h2>My To-Do List</h2>
+<input type="text" id="taskInput" placeholder="Enter a new task...">
+<button id="addBtn">Add Task</button>
+<div id="taskList"></div>
+<script>
+$(document).ready(function () {
+// Add a new task
+$('#addBtn').click(function () {
+var taskText = $('#taskInput').val().trim();
+if (taskText === '') {
+alert('Please enter a task.');
+return;
+}
+var $task = $('<div class="task"><span class="text"></span>' +
+'<span class="remove">&times;</span></div>');
+$task.find('.text').text(taskText);
+$task.hide().appendTo('#taskList').fadeIn(400);
+$('#taskInput').val('').focus();
+});
+// Allow Enter key to add task
+$('#taskInput').keypress(function (e) {
+if (e.which === 13) $('#addBtn').click();
+});
+// Event delegation: toggle completion on click
+$('#taskList').on('click', '.task', function (e) {
+if (!$(e.target).hasClass('remove')) {
+$(this).toggleClass('completed');
+}
+});
+// Event delegation: remove a task with fadeOut
+$('#taskList').on('click', '.remove', function (e) {
+e.stopPropagation();
+$(this).closest('.task').fadeOut(400, function () { $(this).remove(); });
+});
+});
+</script>
+</body>
+</html>

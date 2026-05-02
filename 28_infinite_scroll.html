@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Infinite Scroll</title>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<style>
+body { font-family: Arial; max-width: 700px; margin: 0 auto; padding: 20px;
+background: #f5f5f5; }
+h2 { color: #333; text-align: center; }
+.post {
+display: none; background: white; padding: 15px; margin: 10px 0;
+border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+.post h3 { margin: 0 0 8px; color: #1976D2; }
+.post p { margin: 0; color: #555; line-height: 1.5; }
+#loader { text-align: center; padding: 20px; font-weight: bold;
+color: #2196F3; display: none; }
+#end { text-align: center; padding: 20px; color: #777;
+font-style: italic; display: none; }
+</style>
+</head>
+<body>
+<h2>Infinite Scroll Demo</h2>
+<div id="posts"></div>
+<div id="loader">Loading more posts...</div>
+<div id="end">You've reached the end!</div>
+<script>
+$(document).ready(function () {
+var page = 1;
+var perPage = 5;
+var loading = false;
+var done = false;
+function loadPosts() {
+if (loading || done) return;
+loading = true;
+$('#loader').show();
+$.ajax({
+url: 'https://jsonplaceholder.typicode.com/posts',
+data: { _page: page, _limit: perPage },
+success: function (data) {
+$('#loader').hide();
+loading = false;
+if (data.length === 0) {
+done = true;
+$('#end').show();
+return;
+}
+data.forEach(function (p) {
+var $div = $('<div class="post"></div>')
+.append('<h3>' + p.title + '</h3>')
+.append('<p>' + p.body + '</p>');
+$('#posts').append($div);
+$div.fadeIn(400);
+});
+page++;
+// JSONPlaceholder has 100 posts; stop after we've loaded them all
+if (page * perPage > 100) { done = true; $('#end').show(); }
+},
+error: function () {
+$('#loader').hide();
+loading = false;
+$('#posts').append('<p style="color:red;text-align:center;">Failed to load posts.</p>');
+}
+});
+}
+// Trigger load when user scrolls near the bottom
+$(window).scroll(function () {
+if ($(window).scrollTop() + $(window).height() >= $(document).height() - 100) {
+loadPosts();
+}
+});
+loadPosts(); // Initial load
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Drag & Drop Shopping Cart</title>
+<link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+<style>
+body { font-family: Arial; margin: 30px; }
+h2 { color: #333; }
+.container { display: flex; gap: 30px; }
+.products, .cart {
+width: 45%; min-height: 400px; padding: 15px;
+border: 2px dashed #aaa; border-radius: 6px;
+}
+.cart { border-color: #4CAF50; background: #f0fff4; }
+.product {
+padding: 12px; margin: 8px 0; background: #2196F3; color: white;
+border-radius: 4px; cursor: grab; user-select: none;
+}
+.product:active { cursor: grabbing; }
+.cart-item {
+display: none; padding: 10px; margin: 6px 0; background: #fff;
+border-left: 4px solid #4CAF50; border-radius: 4px;
+}
+#total { margin-top: 15px; font-weight: bold; font-size: 18px; }
+</style>
+</head>
+<body>
+<h2>Shop &mdash; drag products into the cart</h2>
+<div class="container">
+<div class="products">
+<h3>Available Products</h3>
+<div class="product" data-name="Headphones" data-price="49.99">Headphones - $49.99</div>
+<div class="product" data-name="Keyboard" data-price="29.99">Keyboard - $29.99</div>
+<div class="product" data-name="Mouse" data-price="19.99">Mouse - $19.99</div>
+<div class="product" data-name="Monitor" data-price="199.99">Monitor - $199.99</div>
+<div class="product" data-name="Webcam" data-price="59.99">Webcam - $59.99</div>
+</div>
+<div class="cart" id="cart">
+<h3>Shopping Cart</h3>
+<div id="cartItems"></div>
+<div id="total">Total: $0.00</div>
+</div>
+</div>
+<script>
+$(document).ready(function () {
+var total = 0;
+$('.product').draggable({
+helper: 'clone',
+revert: 'invalid'
+});
+$('#cart').droppable({
+accept: '.product',
+drop: function (event, ui) {
+    var name = ui.draggable.data('name');
+var price = parseFloat(ui.draggable.data('price'));
+var $item = $('<div class="cart-item"></div>')
+.text(name + ' - $' + price.toFixed(2));
+$('#cartItems').append($item);
+$item.slideDown(300);
+total += price;
+$('#total').text('Total: $' + total.toFixed(2));
+}
+});
+});
+</script>
+</body>
+</html>

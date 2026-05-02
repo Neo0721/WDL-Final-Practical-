@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Username Availability Checker</title>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<style>
+body { font-family: Arial; max-width: 420px; margin: 60px auto; padding: 20px;
+background: #f9f9f9; border: 1px solid #ddd; border-radius: 6px; }
+h2 { color: #333; }
+input { width: 100%; padding: 10px; box-sizing: border-box; font-size: 14px;
+border: 1px solid #ccc; border-radius: 4px; }
+#status { display: none; margin-top: 10px; padding: 10px; border-radius: 4px;
+font-weight: bold; }
+.available { background: #d4edda; color: #155724; }
+.taken { background: #f8d7da; color: #721c24; }
+.checking { background: #fff3cd; color: #856404; }
+</style>
+</head>
+<body>
+<h2>Sign Up</h2>
+<label>Username:</label>
+<input type="text" id="username" placeholder="Type a username...">
+<div id="status"></div>
+<script>
+$(document).ready(function () {
+// Simulated server: list of "taken" usernames
+var takenUsernames = ['admin', 'john', 'test', 'user', 'sann', 'mary'];
+// Override AJAX with a simulated response so it works without a backend.
+// In a real app you would call $.post('check_username.php', ...) instead.
+function checkUsername(name, callback) {
+setTimeout(function () {
+var isTaken = takenUsernames.indexOf(name.toLowerCase()) !== -1;
+callback({ available: !isTaken });
+}, 400); // simulate network delay
+}
+var typingTimer;
+$('#username').on('keyup', function () {
+clearTimeout(typingTimer);
+var name = $(this).val().trim();
+var $status = $('#status');
+if (name.length < 3) {
+$status.slideUp();
+return;
+}
+$status.removeClass('available taken').addClass('checking')
+.text('Checking...').slideDown();
+// Wait 300ms after the user stops typing, then "POST" the check
+typingTimer = setTimeout(function () {
+// --- This is where $.post() would be used in production: ---
+// $.post('check_username.php', { username: name }, function (data) { ... });
+checkUsername(name, function (data) {
+$status.removeClass('checking');
+if (data.available) {
+$status.removeClass('taken').addClass('available')
+.text('"' + name + '" is available!');
+} else {
+$status.removeClass('available').addClass('taken')
+.text('"' + name + '" is already taken.');
+$status.hide().slideDown();
+}
+});
+}, 300);
+});
+});
+</script>
+</body>
+</html>

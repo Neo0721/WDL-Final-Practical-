@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>jQuery Image Slider</title>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<style>
+body { font-family: Arial; text-align: center; background: #222; color: #fff; }
+h2 { margin-top: 30px; }
+.slider {
+position: relative; width: 600px; height: 350px; margin: 30px auto;
+overflow: hidden; border: 4px solid #fff; border-radius: 8px;
+}
+.slide {
+position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+display: none;
+}
+.slide img { width: 100%; height: 100%; object-fit: cover; }
+.nav-btn {
+position: absolute; top: 50%; transform: translateY(-50%);
+background: rgba(0,0,0,0.6); color: white; border: none;
+padding: 12px 16px; cursor: pointer; font-size: 18px; border-radius: 4px;
+}
+.nav-btn:hover { background: rgba(0,0,0,0.9); }
+#prev { left: 10px; }
+#next { right: 10px; }
+.indicator { margin-top: 10px; color: #ccc; }
+</style>
+</head>
+<body>
+<h2>Image Slider</h2>
+<div class="slider" id="slider">
+<div class="slide"><img src="https://picsum.photos/id/1015/600/350" alt="Slide 1"></div>
+<div class="slide"><img src="https://picsum.photos/id/1025/600/350" alt="Slide 2"></div>
+<div class="slide"><img src="https://picsum.photos/id/1035/600/350" alt="Slide 3"></div>
+<div class="slide"><img src="https://picsum.photos/id/1045/600/350" alt="Slide 4"></div>
+<button id="prev" class="nav-btn">&#10094;</button>
+<button id="next" class="nav-btn">&#10095;</button>
+</div>
+<div class="indicator" id="indicator">Slide 1</div>
+<script>
+$(document).ready(function () {
+var $slides = $('.slide');
+var current = 0;
+var total = $slides.length;
+var autoPlay;
+function showSlide(index) {
+$slides.fadeOut(500);
+$slides.eq(index).fadeIn(500);
+$('#indicator').text('Slide ' + (index + 1) + ' of ' + total);
+function nextSlide() {
+current = (current + 1) % total;
+showSlide(current);
+}
+}
+function prevSlide() {
+current = (current - 1 + total) % total;
+showSlide(current);
+}
+function startAutoPlay() { autoPlay = setInterval(nextSlide, 3000); }
+function stopAutoPlay() { clearInterval(autoPlay); }
+$('#next').click(function () { nextSlide(); });
+$('#prev').click(function () { prevSlide(); });
+// Stop auto-play on hover, resume on mouse leave
+$('#slider').hover(stopAutoPlay, startAutoPlay);
+showSlide(current);
+startAutoPlay();
+});
+</script>
+</body>
+</html>

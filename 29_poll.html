@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Poll System</title>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<style>
+body { font-family: Arial; max-width: 500px; margin: 40px auto; padding: 0 20px; }
+h2 { color: #333; }
+.question { font-size: 18px; margin-bottom: 15px; font-weight: bold; }
+.option { padding: 10px; margin: 8px 0; background: #f4f4f4;
+border-radius: 4px; cursor: pointer; transition: background 0.3s; }
+.option:hover { background: #e3f2fd; }
+#results { display: none; margin-top: 20px; }
+.result-bar { background: #ddd; border-radius: 4px; overflow: hidden; height: 30px;
+margin: 8px 0; position: relative; }
+.fill { background: linear-gradient(90deg, #4CAF50, #8BC34A); height: 100%;
+width: 0%; transition: width 0.6s ease; }
+.label { position: absolute; left: 10px; top: 6px; font-weight: bold; color: #333; }
+.pct { position: absolute; right: 10px; top: 6px; font-weight: bold; color: #333; }
+#voted { display: none; padding: 10px; background: #d4edda; color: #155724;
+border-radius: 4px; margin-top: 10px; }
+#reset { background: #e74c3c; color: white; border: none; padding: 8px 16px;
+border-radius: 4px; cursor: pointer; margin-top: 10px; }
+</style>
+</head>
+<body>
+<h2>Quick Poll</h2>
+<div class="question" id="question"></div>
+<div id="optionsBox"></div>
+<div id="voted">Thanks for voting!</div>
+<div id="results"></div>
+<button id="reset" style="display:none;" onclick="resetVote()">Vote Again</button>
+<script>
+// Mock poll data. In production, this would come from the server.
+var poll = {
+id: 'poll-1',
+question: "What's your favorite frontend framework?",
+options: [
+{ id: 'react', text: 'React', votes: 47 },
+{ id: 'vue', text: 'Vue', votes: 32 },
+{ id: 'angular', text: 'Angular', votes: 18 },
+{ id: 'svelte', text: 'Svelte', votes: 24 }
+]
+};
+$(document).ready(function () {
+$('#question').text(poll.question);
+// Show options if user hasn't voted yet
+if (localStorage.getItem(poll.id)) {
+showResults();
+} else {
+    poll.options.forEach(function (o) {
+$('<div class="option"></div>').text(o.text)
+.data('id', o.id).appendTo('#optionsBox');
+});
+}
+$(document).on('click', '.option', function () {
+var optId = $(this).data('id');
+submitVote(optId);
+});
+});
+function submitVote(optionId) {
+// Simulate AJAX POST. In production:
+// $.post('/api/vote', { poll: poll.id, option: optionId }, ...)
+setTimeout(function () {
+// "Server" updates the vote count
+poll.options.forEach(function (o) {
+if (o.id === optionId) o.votes++;
+});
+localStorage.setItem(poll.id, optionId);
+// Smooth UI transition
+$('#optionsBox').slideUp(400, function () {
+$(this).empty();
+$('#voted').slideDown(300);
+showResults();
+});
+}, 400);
+}
+function showResults() {
+var total = poll.options.reduce(function (s, o) { return s + o.votes; }, 0);
+var html = '';
+poll.options.forEach(function (o) {
+var pct = total === 0 ? 0 : Math.round((o.votes / total) * 100);
+html += '<div class="result-bar">' +
+'<div class="fill" data-pct="' + pct + '"></div>' +
+'<span class="label">' + o.text + ' (' + o.votes + ')</span>' +
+'<span class="pct">' + pct + '%</span>' +
+'</div>';
+});
+$('#results').html(html).slideDown(400);
+// Animate the bars
+setTimeout(function () {
+$('.fill').each(function () { $(this).css('width', $(this).data('pct') + '%'); });
+}, 100);
+$('#reset').show();
+}
+function resetVote() {
+localStorage.removeItem(poll.id);
+location.reload();
+}
+</script>
+</body>
+</html>

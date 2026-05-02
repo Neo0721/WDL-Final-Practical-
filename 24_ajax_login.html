@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AJAX Login</title>
+<style>
+body { font-family: Arial; background: #eef2f7; }
+.card { max-width: 380px; margin: 60px auto; background: white;
+padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+h2 { text-align: center; color: #333; margin-top: 0; }
+input { width: 100%; padding: 10px; box-sizing: border-box;
+margin: 6px 0 12px; border: 1px solid #ccc; border-radius: 4px; }
+button { width: 100%; padding: 12px; background: #4CAF50; color: white;
+border: none; border-radius: 4px; cursor: pointer; font-size: 15px; }
+button:disabled { background: #aaa; cursor: not-allowed; }
+.message { margin-top: 10px; padding: 10px; border-radius: 4px; display: none; }
+.ok { background: #d4edda; color: #155724; }
+.err { background: #f8d7da; color: #721c24; }
+.spin { display: inline-block; width: 14px; height: 14px;
+border: 3px solid rgba(255,255,255,0.4); border-top-color: white;
+border-radius: 50%; animation: spin 0.8s linear infinite;
+vertical-align: middle; margin-right: 6px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.hint { font-size: 12px; color: #777; margin-top: 8px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="card">
+<h2>Login</h2>
+<input type="email" id="email" placeholder="Email">
+<input type="password" id="password" placeholder="Password">
+<button id="loginBtn" onclick="doLogin()">Sign In</button>
+<div id="message" class="message"></div>
+<p class="hint">Demo: email <strong>demo@test.com</strong>, any password 6+ chars.</p>
+</div>
+<script>
+function showMsg(text, ok) {
+const m = document.getElementById('message');
+m.textContent = text;
+m.className = 'message ' + (ok ? 'ok' : 'err');
+m.style.display = 'block';
+}
+function doLogin() {
+const email = document.getElementById('email').value.trim();
+const pass = document.getElementById('password').value;
+const btn = document.getElementById('loginBtn');
+// Validation
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+showMsg('Please enter a valid email address.', false); return;
+}
+if (pass.length < 6) {
+showMsg('Password must be at least 6 characters.', false); return;
+}
+// Show loading state
+btn.disabled = true;
+btn.innerHTML = '<span class="spin"></span> Signing in...';
+document.getElementById('message').style.display = 'none';
+// Simulate AJAX call. In production:
+// fetch('/api/login', { method:'POST', body: JSON.stringify({email,pass}) })
+setTimeout(function () {
+btn.disabled = false;
+btn.textContent = 'Sign In';
+if (email === 'demo@test.com' && pass.length >= 6) {
+showMsg('Login successful! Welcome, ' + email, true);
+} else {
+showMsg('Invalid credentials. Please try again.', false);
+}
+}, 1200);
+}
+// Allow Enter key
+document.getElementById('password').addEventListener('keypress', function (e) {
+if (e.key === 'Enter') doLogin();
+});
+</script>
+</body>
+</html>

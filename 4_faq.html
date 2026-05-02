@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FAQ Accordion</title>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<style>
+body { font-family: Arial; max-width: 700px; margin: 40px auto; padding: 0 20px; }
+h2 { text-align: center; color: #333; }
+.faq-item { border: 1px solid #ddd; margin: 8px 0; border-radius: 4px; overflow: hidden; }
+.faq-question {
+padding: 14px 18px; background: #f4f4f4; cursor: pointer;
+font-weight: bold; user-select: none; transition: background 0.3s;
+}
+.faq-question:hover { background: #ececec; }
+.faq-question.active { background: #4CAF50; color: white; }
+.faq-answer { display: none; padding: 14px 18px; background: white; line-height: 1.6; }
+</style>
+</head>
+<body>
+<h2>Frequently Asked Questions</h2>
+<div class="faq-item">
+<div class="faq-question">What is jQuery?</div>
+<div class="faq-answer">jQuery is a fast, small, and feature-rich JavaScript library that
+simplifies HTML document traversal, event handling, animation, and AJAX.</div>
+</div>
+<div class="faq-item">
+<div class="faq-question">Is jQuery still relevant in 2026?</div>
+<div class="faq-answer">Yes. While modern frameworks like React and Vue dominate new
+projects, jQuery still powers a huge portion of existing websites and is great for
+quick DOM manipulation tasks.</div>
+</div>
+<div class="faq-item">
+<div class="faq-question">How do I include jQuery in my project?</div>
+<div class="faq-answer">Add the script tag pointing to a CDN such as
+https://code.jquery.com/jquery-3.6.0.min.js in your HTML head section.</div>
+</div>
+<div class="faq-item">
+<div class="faq-question">What is slideToggle() used for?</div>
+<div class="faq-answer">slideToggle() animates an element between hidden and visible
+states using a sliding effect, perfect for accordions and dropdowns.</div>
+</div>
+<script>
+$(document).ready(function () {
+$('.faq-question').click(function () {
+var $this = $(this);
+var $answer = $this.next('.faq-answer');
+// Close all other open answers (accordion behavior)
+$('.faq-answer').not($answer).slideUp(300);
+$('.faq-question').not($this).removeClass('active');
+// Toggle the clicked one
+$answer.slideToggle(300);
+$this.toggleClass('active');
+});
+});
+</script>
+</body>
+</html>

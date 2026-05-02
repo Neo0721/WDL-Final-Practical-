@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Live User Search</title>
+<style>
+body { font-family: Arial; max-width: 500px; margin: 60px auto; padding: 0 20px; }
+h2 { color: #333; }
+#search { width: 100%; padding: 12px; box-sizing: border-box;
+border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+#dropdown { border: 1px solid #ddd; border-top: none;
+max-height: 250px; overflow-y: auto; display: none; }
+.item { padding: 10px; border-bottom: 1px solid #eee; cursor: pointer; }
+.item:hover { background: #f0f8ff; }
+.item small { color: #777; }
+#loading { display: none; padding: 10px; color: #666; }
+.err { color: #c0392b; padding: 10px; }
+</style>
+</head>
+<body>
+<h2>Live User Search</h2>
+<input type="text" id="search" placeholder="Type a user's name...">
+<div id="loading">Loading...</div>
+<div id="dropdown"></div>
+<script>
+const search = document.getElementById('search');
+const drop = document.getElementById('dropdown');
+const load = document.getElementById('loading');
+let timer;
+search.addEventListener('input', function () {
+clearTimeout(timer);
+const q = search.value.trim().toLowerCase();
+if (q === '') {
+drop.style.display = 'none';
+drop.innerHTML = '';
+return;
+// Debounce so we only fire after 250ms idle
+timer = setTimeout(function () { fetchUsers(q); }, 250);
+}
+});
+function fetchUsers(query) {
+load.style.display = 'block';
+drop.style.display = 'none';
+const xhr = new XMLHttpRequest();
+xhr.open('GET', 'https://jsonplaceholder.typicode.com/users', true);
+xhr.onload = function () {
+load.style.display = 'none';
+if (xhr.status === 200) {
+const all = JSON.parse(xhr.responseText);
+const matches = all.filter(function (u) {
+return u.name.toLowerCase().indexOf(query) !== -1 ||
+u.username.toLowerCase().indexOf(query) !== -1;
+});
+renderResults(matches);
+} else {
+drop.innerHTML = '<div class="err">Error ' + xhr.status + '. Please try again.</div>';
+drop.style.display = 'block';
+}
+};
+xhr.onerror = function () {
+load.style.display = 'none';
+drop.innerHTML = '<div class="err">Network error. Check your connection.</div>';
+drop.style.display = 'block';
+};
+xhr.send();
+}
+function renderResults(matches) {
+if (matches.length === 0) {
+drop.innerHTML = '<div class="item"><em>No users found</em></div>';
+} else {
+drop.innerHTML = matches.map(function (u) {
+return '<div class="item"><strong>' + u.name + '</strong>' +
+'<br><small>@' + u.username + ' &middot; ' + u.email + '</small></div>';
+}).join('');
+}
+drop.style.display = 'block';
+}
+</script>
+</body>
+</html>

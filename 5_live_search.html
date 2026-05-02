@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Live Search Filter</title>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<style>
+body { font-family: Arial; max-width: 500px; margin: 40px auto; padding: 0 20px; }
+h2 { color: #333; }
+#search { width: 100%; padding: 12px; box-sizing: border-box; font-size: 15px;
+border: 1px solid #ccc; border-radius: 4px; }
+#results { margin-top: 10px; }
+.product { display: none; padding: 12px; background: #f4f4f4; margin: 6px 0;
+border-radius: 4px; border-left: 4px solid #2196F3; }
+.no-results { padding: 12px; color: #c0392b; font-style: italic; }
+</style>
+</head>
+<body>
+<h2>Product Search</h2>
+<input type="text" id="search" placeholder="Search for products...">
+<div id="results"></div>
+<script>
+$(document).ready(function () {
+// Mock data that would normally come from $.get('products.json', ...)
+var allProducts = [
+{ name: 'iPhone 15 Pro', category: 'Mobiles' },
+{ name: 'Samsung Galaxy S24', category: 'Mobiles' },
+{ name: 'OnePlus 12', category: 'Mobiles' },
+{ name: 'Dell XPS 15', category: 'Laptops' },
+{ name: 'MacBook Pro M3', category: 'Laptops' },
+{ name: 'HP Spectre x360', category: 'Laptops' },
+{ name: 'Sony WH-1000XM5', category: 'Headphones' },
+{ name: 'AirPods Pro', category: 'Headphones' },
+{ name: 'iPad Air', category: 'Tablets' },
+{ name: 'Samsung Tab S9', category: 'Tablets' }
+];
+// Simulate $.get() returning JSON. In a real app:
+// $.get('products.json', function(data) { ... });
+function fetchProducts(query, callback) {
+setTimeout(function () {
+var filtered = allProducts.filter(function (p) {
+return p.name.toLowerCase().indexOf(query.toLowerCase()) !== -1 ||
+p.category.toLowerCase().indexOf(query.toLowerCase()) !== -1;
+});
+}, 150);
+callback(filtered);
+}
+$('#search').on('keyup', function () {
+var query = $(this).val().trim();
+var $results = $('#results');
+$results.empty();
+if (query === '') return;
+fetchProducts(query, function (data) {
+if (data.length === 0) {
+    $results.html('<div class="no-results">No results found for "' + query + '"</div>');
+} else {
+data.forEach(function (p) {
+var $item = $('<div class="product"></div>')
+.html('<strong>' + p.name + '</strong> <em>(' + p.category + ')</em>');
+$results.append($item);
+$item.fadeIn(300);
+});
+}
+});
+});
+});
+</script>
+</body>
+</html>

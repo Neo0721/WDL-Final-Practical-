@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>File Upload Progress Bar</title>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<style>
+body { font-family: Arial; max-width: 500px; margin: 60px auto; padding: 0 20px;
+text-align: center; }
+h2 { color: #333; }
+#uploadBtn { padding: 12px 24px; background: #2196F3; color: white;
+border: none; border-radius: 4px; font-size: 15px; cursor: pointer; }
+#uploadBtn:hover { background: #1976D2; }
+#uploadBtn:disabled { background: #aaa; cursor: not-allowed; }
+.bar-wrap { background: #eee; border-radius: 12px; height: 24px;
+margin: 25px 0 10px; overflow: hidden; }
+.bar { background: linear-gradient(90deg,#4CAF50,#8BC34A);
+height: 100%; width: 0%; color: white; line-height: 24px;
+text-align: center; font-weight: bold; font-size: 13px; }
+#message { display: none; margin-top: 15px; padding: 12px; background: #d4edda;
+color: #155724; border-radius: 4px; font-weight: bold; }
+</style>
+</head>
+<body>
+<h2>File Upload Simulator</h2>
+<button id="uploadBtn">Upload</button>
+<div class="bar-wrap"><div class="bar" id="bar">0%</div></div>
+<div id="message">Upload Complete!</div>
+<script>
+$(document).ready(function () {
+$('#uploadBtn').click(function () {
+var $btn = $(this);
+var $bar = $('#bar');
+$btn.prop('disabled', true);
+$('#message').hide();
+$bar.css('width', '0%').text('0%');
+// Update text label as the bar grows
+$({ p: 0 }).animate({ p: 100 }, {
+duration: 5000,
+step: function (now) {
+var pct = Math.round(now);
+$bar.css('width', pct + '%').text(pct + '%');
+},
+complete: function () {
+$('#message').fadeIn(500);
+$btn.prop('disabled', false);
+}
+});
+});
+});
+</script>
+</body>
+</html>
